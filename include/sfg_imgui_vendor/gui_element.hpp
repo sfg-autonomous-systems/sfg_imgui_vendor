@@ -9,10 +9,10 @@ namespace sfg_imgui_vendor
     public:
         GuiElement();
         virtual ~GuiElement() = default;
-        GuiElement(const GuiElement &) = delete;
-        GuiElement &operator=(const GuiElement &) = delete;
-        GuiElement(GuiElement &&) = delete;
-        GuiElement &operator=(GuiElement &&) = delete;
+        GuiElement(const GuiElement &) = default;
+        GuiElement &operator=(const GuiElement &) = default;
+        GuiElement(GuiElement &&) = default;
+        GuiElement &operator=(GuiElement &&) = default;
 
         void render();
 
