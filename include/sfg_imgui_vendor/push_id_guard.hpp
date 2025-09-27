@@ -7,7 +7,12 @@ namespace sfg_imgui_vendor
     public:
         template <typename... Args>
         PushIdGuard(Args &&...args);
+
         ~PushIdGuard();
+        PushIdGuard(const PushIdGuard &) = delete;
+        PushIdGuard &operator=(const PushIdGuard &) = delete;
+        PushIdGuard(PushIdGuard &&) = delete;
+        PushIdGuard &operator=(PushIdGuard &&) = delete;
     };
 }
 
