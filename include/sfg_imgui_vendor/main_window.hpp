@@ -1,0 +1,39 @@
+#pragma once
+
+#include <atomic>
+#include <imgui.h>
+#include <mutex>
+#include <SDL.h>
+#include <SDL_opengl.h>
+#include <thread>
+
+#include "sfg_imgui_vendor/gui_element.hpp"
+
+namespace sfg_imgui_vendor
+{
+    class MainWindow
+    {
+    public:
+        MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element);
+        ~MainWindow();
+        MainWindow(const MainWindow &) = delete;
+        MainWindow &operator=(const MainWindow &) = delete;
+        MainWindow(MainWindow &&) = delete;
+        MainWindow &operator=(MainWindow &&) = delete;
+
+    private:
+        void run();
+        void initialize();
+        bool poll_events();
+        void cleanup();
+
+        std::string m_window_name;
+        SDL_Window *m_window;
+        SDL_GLContext m_gl_context;
+        ImGuiIO *m_io;
+        std::thread m_thread;
+        std::atomic<bool> m_done;
+
+        std::unique_ptr<GuiElement> m_main_element;
+    };
+}

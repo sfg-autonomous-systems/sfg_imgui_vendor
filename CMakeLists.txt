@@ -53,6 +53,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
   "src/gui_element.cpp"
   "src/disabled_guard.cpp"
+  "src/main_window.cpp"
   ADDITIONAL_INCLUDE_DIRS
   "${imgui_SOURCE_DIR}"
   SYSTEM_DEPENDENCIES
