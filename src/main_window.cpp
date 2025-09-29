@@ -6,13 +6,15 @@
 
 namespace sfg_imgui_vendor
 {
-    MainWindow::MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element)
+    MainWindow::MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element, const ImVec2 &window_size, const ImVec4 &clear_color)
         : m_window_name(window_name),
           m_window(nullptr),
           m_gl_context(nullptr),
           m_io(nullptr),
           m_done(false),
-          m_main_element(std::move(main_element))
+          m_main_element(std::move(main_element)),
+          m_window_size(window_size),
+          m_clear_color(clear_color)
     {
         m_thread = std::thread(&MainWindow::run, this);
     }
@@ -30,7 +32,6 @@ namespace sfg_imgui_vendor
     void MainWindow::run()
     {
         initialize();
-        ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
         while (!m_done)
         {
@@ -50,7 +51,7 @@ namespace sfg_imgui_vendor
 
             ImGui::Render();
             glViewport(0, 0, (int)m_io->DisplaySize.x, (int)m_io->DisplaySize.y);
-            glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
+            glClearColor(m_clear_color.x * m_clear_color.w, m_clear_color.y * m_clear_color.w, m_clear_color.z * m_clear_color.w, m_clear_color.w);
             glClear(GL_COLOR_BUFFER_BIT);
             ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
             SDL_GL_SwapWindow(m_window);
@@ -72,7 +73,7 @@ namespace sfg_imgui_vendor
 
         float main_scale = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
         SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-        m_window = SDL_CreateWindow(m_window_name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(800 * main_scale), (int)(800 * main_scale), window_flags);
+        m_window = SDL_CreateWindow(m_window_name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(m_window_size.x * main_scale), (int)(m_window_size.y * main_scale), window_flags);
 
         if (m_window == nullptr)
         {

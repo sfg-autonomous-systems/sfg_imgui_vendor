@@ -14,7 +14,7 @@ namespace sfg_imgui_vendor
     class MainWindow
     {
     public:
-        MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element);
+        MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element, const ImVec2 &window_size = ImVec2(800, 800), const ImVec4 &clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f));
         ~MainWindow();
         MainWindow(const MainWindow &) = delete;
         MainWindow &operator=(const MainWindow &) = delete;
@@ -35,5 +35,7 @@ namespace sfg_imgui_vendor
         std::atomic<bool> m_done;
 
         std::unique_ptr<GuiElement> m_main_element;
+        ImVec2 m_window_size;
+        ImVec4 m_clear_color;
     };
 }
