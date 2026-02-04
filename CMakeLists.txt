@@ -30,6 +30,14 @@ FetchContent_Declare(
 FetchContent_Populate(imgui)
 
 FetchContent_Declare(
+  imguizmo
+  GIT_REPOSITORY "https://github.com/CedricGuillemet/ImGuizmo.git"
+  GIT_TAG "master"
+  GIT_SHALLOW TRUE
+)
+FetchContent_Populate(imguizmo)
+
+FetchContent_Declare(
   stduuid
   GIT_REPOSITORY "https://github.com/mariusbancila/stduuid.git"
   GIT_TAG v1.2.3
@@ -51,11 +59,14 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
   "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
+  "${imguizmo_SOURCE_DIR}/ImGuizmo.cpp"
+  "${imguizmo_SOURCE_DIR}/ImSequencer.cpp"
   "src/gui_element.cpp"
   "src/disabled_guard.cpp"
   "src/main_window.cpp"
   ADDITIONAL_INCLUDE_DIRS
   "${imgui_SOURCE_DIR}"
+  "${imguizmo_SOURCE_DIR}"
   SYSTEM_DEPENDENCIES
   PUBLIC
   OpenGL::GL
