@@ -1,7 +1,7 @@
 #pragma once
 
 #include <atomic>
-#include <imgui.h>
+#include <imgui/imgui.h>
 #include <mutex>
 #include <SDL.h>
 #include <SDL_opengl.h>

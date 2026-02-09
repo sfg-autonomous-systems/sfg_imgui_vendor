@@ -1,6 +1,6 @@
 #include "sfg_imgui_vendor/gui_element.hpp"
 
-#include <imgui.h>
+#include <imgui/imgui.h>
 #include <uuid.h>
 
 #include "sfg_imgui_vendor/push_id_guard.hpp"

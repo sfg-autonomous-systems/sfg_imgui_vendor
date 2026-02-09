@@ -17,9 +17,7 @@ find_package(sfg_utils REQUIRED)
 
 find_library(UUID_LIBRARY NAMES uuid)
 
-include(CMakePackageConfigHelpers)
 include(FetchContent)
-include(GNUInstallDirs)
 
 FetchContent_Declare(
   imgui
@@ -46,6 +44,35 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(stduuid)
 target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 
+set(SHIM_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shim")
+set(NAMESPACE_DIRECTORY "${SHIM_DIRECTORY}/imgui")
+
+function(shim_headers SOURCE_BASE_DIRECTORY DESTINATION_BASE_DIRECTORY)
+  set(headers ${ARGN})
+
+  foreach(filepath ${headers})
+    get_filename_component(base_directory ${filepath} DIRECTORY)
+    file(MAKE_DIRECTORY "${DESTINATION_BASE_DIRECTORY}/${base_directory}")
+    configure_file("${SOURCE_BASE_DIRECTORY}/${filepath}" "${DESTINATION_BASE_DIRECTORY}/${filepath}" COPYONLY)
+  endforeach()
+endfunction()
+
+shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
+  "imgui.h"
+  "imconfig.h"
+  "imgui_internal.h"
+  "imstb_rectpack.h"
+  "imstb_textedit.h"
+  "imstb_truetype.h"
+  "backends/imgui_impl_sdl2.h"
+  "backends/imgui_impl_opengl3.h"
+  "misc/cpp/imgui_stdlib.h"
+)
+
+shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
+  "ImGuizmo.h"
+)
+
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
@@ -65,8 +92,12 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/disabled_guard.cpp"
   "src/main_window.cpp"
   ADDITIONAL_INCLUDE_DIRS
-  "${imgui_SOURCE_DIR}"
-  "${imguizmo_SOURCE_DIR}"
+  PUBLIC
+  "${SHIM_DIRECTORY}"
+  PRIVATE
+  "${NAMESPACE_DIRECTORY}"
+  "${NAMESPACE_DIRECTORY}/backends"
+  "${NAMESPACE_DIRECTORY}/misc/cpp"
   SYSTEM_DEPENDENCIES
   PUBLIC
   OpenGL::GL

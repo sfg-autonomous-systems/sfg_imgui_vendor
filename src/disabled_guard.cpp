@@ -1,6 +1,6 @@
 #include "sfg_imgui_vendor/disabled_guard.hpp"
 
-#include <imgui.h>
+#include <imgui/imgui.h>
 
 namespace sfg_imgui_vendor
 {
