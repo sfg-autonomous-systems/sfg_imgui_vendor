@@ -91,8 +91,10 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/gui_element.cpp"
   "src/disabled_guard.cpp"
   "src/main_window.cpp"
+  "third_party/glad/src/glad.c"
   ADDITIONAL_INCLUDE_DIRS
   PUBLIC
+  "${PROJECT_SOURCE_DIR}/third_party/glad/include"
   "${SHIM_DIRECTORY}"
   PRIVATE
   "${NAMESPACE_DIRECTORY}"

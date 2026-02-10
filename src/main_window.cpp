@@ -88,6 +88,11 @@ namespace sfg_imgui_vendor
         }
 
         SDL_GL_MakeCurrent(m_window, m_gl_context);
+
+        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
+        {
+            throw std::runtime_error("Failed to initialize GLAD");
+        }
         SDL_GL_SetSwapInterval(1);
 
         // Setup Dear ImGui context.
