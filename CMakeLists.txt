@@ -6,16 +6,18 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 cmake_policy(SET CMP0072 NEW)
+cmake_policy(SET CMP0079 NEW)
 
 # ########################################################################################################
 # Find dependencies.                                                                                     #
 # ########################################################################################################
 find_package(ament_cmake REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(PkgConfig REQUIRED)
 find_package(SDL2 REQUIRED)
 find_package(sfg_utils REQUIRED)
 
-find_library(UUID_LIBRARY NAMES uuid)
+pkg_check_modules(UUID REQUIRED uuid)
 
 include(FetchContent)
 
@@ -43,21 +45,22 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(stduuid)
 target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
+target_link_libraries(stduuid INTERFACE ${UUID_LIBRARIES})
 
-set(SHIM_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shim")
-set(NAMESPACE_DIRECTORY "${SHIM_DIRECTORY}/imgui")
+set(SHIM_DIR "${CMAKE_CURRENT_BINARY_DIR}/shim")
+set(NAMESPACE_DIR "${SHIM_DIR}/imgui")
 
-function(shim_headers SOURCE_BASE_DIRECTORY DESTINATION_BASE_DIRECTORY)
+function(shim_headers SOURCE_BASE_DIR DESTINATION_BASE_DIR)
   set(headers ${ARGN})
 
-  foreach(filepath ${headers})
-    get_filename_component(base_directory ${filepath} DIRECTORY)
-    file(MAKE_DIRECTORY "${DESTINATION_BASE_DIRECTORY}/${base_directory}")
-    configure_file("${SOURCE_BASE_DIRECTORY}/${filepath}" "${DESTINATION_BASE_DIRECTORY}/${filepath}" COPYONLY)
+  foreach(relative_filepath ${headers})
+    get_filename_component(relative_dir ${relative_filepath} DIRECTORY)
+    file(MAKE_DIRECTORY "${DESTINATION_BASE_DIR}/${relative_dir}")
+    configure_file("${SOURCE_BASE_DIR}/${relative_filepath}" "${DESTINATION_BASE_DIR}/${relative_filepath}" COPYONLY)
   endforeach()
 endfunction()
 
-shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
+shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIR}"
   "imgui.h"
   "imconfig.h"
   "imgui_internal.h"
@@ -69,7 +72,7 @@ shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
   "misc/cpp/imgui_stdlib.h"
 )
 
-shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
+shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIR}"
   "ImGuizmo.h"
 )
 
@@ -101,18 +104,17 @@ sfg_utils__add_library("${PROJECT_NAME}"
   ADDITIONAL_INCLUDE_DIRS
   PUBLIC
   "${PROJECT_SOURCE_DIR}/third_party/glad/include"
-  "${SHIM_DIRECTORY}"
+  "${SHIM_DIR}"
   PRIVATE
-  "${NAMESPACE_DIRECTORY}"
-  "${NAMESPACE_DIRECTORY}/backends"
-  "${NAMESPACE_DIRECTORY}/misc/cpp"
+  "${NAMESPACE_DIR}"
+  "${NAMESPACE_DIR}/backends"
+  "${NAMESPACE_DIR}/misc/cpp"
   SYSTEM_DEPENDENCIES
   PUBLIC
   OpenGL::GL
   SDL2::SDL2
   PRIVATE
   stduuid
-  "${UUID_LIBRARY}"
   EXPORT_DEPENDENCIES
   OpenGL
   SDL2
