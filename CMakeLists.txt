@@ -76,6 +76,11 @@ shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIRECTORY}"
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
+set_source_files_properties(
+  "third_party/glad/src/glad.c"
+  PROPERTIES COMPILE_FLAGS "-Wno-pedantic"
+)
+
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "${imgui_SOURCE_DIR}/imgui.cpp"
