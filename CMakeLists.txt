@@ -14,7 +14,7 @@ cmake_policy(SET CMP0079 NEW)
 find_package(ament_cmake REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(SDL2 REQUIRED)
+find_package(SDL3 REQUIRED)
 find_package(sfg_utils REQUIRED)
 
 pkg_check_modules(UUID REQUIRED uuid)
@@ -67,7 +67,7 @@ shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIR}"
   "imstb_rectpack.h"
   "imstb_textedit.h"
   "imstb_truetype.h"
-  "backends/imgui_impl_sdl2.h"
+  "backends/imgui_impl_sdl3.h"
   "backends/imgui_impl_opengl3.h"
   "misc/cpp/imgui_stdlib.h"
 )
@@ -91,7 +91,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${imgui_SOURCE_DIR}/imgui_draw.cpp"
   "${imgui_SOURCE_DIR}/imgui_tables.cpp"
   "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
-  "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
   "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
   "${imguizmo_SOURCE_DIR}/ImGuizmo.cpp"
@@ -112,12 +112,12 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SYSTEM_DEPENDENCIES
   PUBLIC
   OpenGL::GL
-  SDL2::SDL2
+  SDL3::SDL3
   PRIVATE
   stduuid
   EXPORT_DEPENDENCIES
   OpenGL
-  SDL2
+  SDL3
 )
 
 if(BUILD_TESTING)

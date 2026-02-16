@@ -1,6 +1,6 @@
 #include "sfg_imgui_vendor/main_window.hpp"
 
-#include <backends/imgui_impl_sdl2.h>
+#include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_opengl3.h>
 #include <stdexcept>
 
@@ -44,7 +44,7 @@ namespace sfg_imgui_vendor
             }
 
             ImGui_ImplOpenGL3_NewFrame();
-            ImGui_ImplSDL2_NewFrame();
+            ImGui_ImplSDL3_NewFrame();
             ImGui::NewFrame();
 
             m_main_element->render();
@@ -71,9 +71,27 @@ namespace sfg_imgui_vendor
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 
-        float main_scale = ImGui_ImplSDL2_GetContentScaleForDisplay(0);
-        SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-        m_window = SDL_CreateWindow(m_window_name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, (int)(m_window_size.x * main_scale), (int)(m_window_size.y * main_scale), window_flags);
+        if (!SDL_Init(SDL_INIT_VIDEO))
+        {
+            throw std::runtime_error("Could not initialize SDL: " + std::string(SDL_GetError()));
+        }
+
+        auto display_index = SDL_GetPrimaryDisplay();
+
+        if (display_index == 0)
+        {
+            throw std::runtime_error("Failed to get primary display: " + std::string(SDL_GetError()));
+        }
+
+        auto main_scale = SDL_GetDisplayContentScale(display_index);
+
+        if (main_scale <= 0.0f)
+        {
+            throw std::runtime_error("Failed to get display content scale: " + std::string(SDL_GetError()));
+        }
+
+        SDL_WindowFlags window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        m_window = SDL_CreateWindow(m_window_name.c_str(), static_cast<std::int32_t>(m_window_size.x * main_scale), static_cast<std::int32_t>(m_window_size.y * main_scale), window_flags);
 
         if (m_window == nullptr)
         {
@@ -109,7 +127,7 @@ namespace sfg_imgui_vendor
         style.FontScaleDpi = main_scale;
 
         // Setup platform/renderer backends.
-        ImGui_ImplSDL2_InitForOpenGL(m_window, m_gl_context);
+        ImGui_ImplSDL3_InitForOpenGL(m_window, m_gl_context);
         ImGui_ImplOpenGL3_Init("#version 130");
     }
 
@@ -119,14 +137,14 @@ namespace sfg_imgui_vendor
 
         while (SDL_PollEvent(&event))
         {
-            ImGui_ImplSDL2_ProcessEvent(&event);
+            ImGui_ImplSDL3_ProcessEvent(&event);
 
-            if (event.type == SDL_QUIT)
+            if (event.type == SDL_EVENT_QUIT)
             {
                 return true;
             }
 
-            if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE && event.window.windowID == SDL_GetWindowID(m_window))
+            if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(m_window))
             {
                 return true;
             }
@@ -137,10 +155,10 @@ namespace sfg_imgui_vendor
     void MainWindow::cleanup()
     {
         ImGui_ImplOpenGL3_Shutdown();
-        ImGui_ImplSDL2_Shutdown();
+        ImGui_ImplSDL3_Shutdown();
         ImGui::DestroyContext();
 
-        SDL_GL_DeleteContext(m_gl_context);
+        SDL_GL_DestroyContext(m_gl_context);
         SDL_DestroyWindow(m_window);
         SDL_Quit();
     }
