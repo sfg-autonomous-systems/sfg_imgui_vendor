@@ -6,13 +6,17 @@
 
 namespace sfg_imgui_vendor
 {
-    MainWindow::MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element, const ImVec2 &window_size, const ImVec4 &clear_color)
+    MainWindow::MainWindow(
+        const std::string &window_name,
+        std::function<std::unique_ptr<GuiElement>()> main_element_factory,
+        const ImVec2 &window_size,
+        const ImVec4 &clear_color)
         : m_window_name(window_name),
           m_window(nullptr),
           m_gl_context(nullptr),
           m_io(nullptr),
           m_done(false),
-          m_main_element(std::move(main_element)),
+          m_main_element_factory(std::move(main_element_factory)),
           m_window_size(window_size),
           m_clear_color(clear_color)
     {
@@ -33,6 +37,8 @@ namespace sfg_imgui_vendor
     {
         initialize();
 
+        auto main_element = m_main_element_factory();
+
         while (!m_done)
         {
             m_done = poll_events();
@@ -46,9 +52,7 @@ namespace sfg_imgui_vendor
             ImGui_ImplOpenGL3_NewFrame();
             ImGui_ImplSDL3_NewFrame();
             ImGui::NewFrame();
-
-            m_main_element->render();
-
+            main_element->render();
             ImGui::Render();
             glViewport(0, 0, (int)m_io->DisplaySize.x, (int)m_io->DisplaySize.y);
             glClearColor(m_clear_color.x * m_clear_color.w, m_clear_color.y * m_clear_color.w, m_clear_color.z * m_clear_color.w, m_clear_color.w);

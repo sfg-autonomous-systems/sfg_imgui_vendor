@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 
 #include <atomic>
+#include <functional>
 #include <imgui/imgui.h>
 #include <mutex>
 #include <SDL3/SDL.h>
@@ -17,7 +18,11 @@ namespace sfg_imgui_vendor
     class MainWindow
     {
     public:
-        MainWindow(const std::string &window_name, std::unique_ptr<GuiElement> main_element, const ImVec2 &window_size = ImVec2(800, 800), const ImVec4 &clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f));
+        MainWindow(
+            const std::string &window_name,
+            std::function<std::unique_ptr<GuiElement>()> main_element_factory,
+            const ImVec2 &window_size = ImVec2(800, 800),
+            const ImVec4 &clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f));
         ~MainWindow();
         MainWindow(const MainWindow &) = delete;
         MainWindow &operator=(const MainWindow &) = delete;
@@ -37,7 +42,7 @@ namespace sfg_imgui_vendor
         std::thread m_thread;
         std::atomic<bool> m_done;
 
-        std::unique_ptr<GuiElement> m_main_element;
+        std::function<std::unique_ptr<GuiElement>()> m_main_element_factory;
         ImVec2 m_window_size;
         ImVec4 m_clear_color;
     };
