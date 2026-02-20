@@ -8,11 +8,11 @@ namespace sfg_imgui_vendor
     {
     public:
         GuiElement();
-        virtual ~GuiElement() = default;
         GuiElement(const GuiElement &) = delete;
         GuiElement &operator=(const GuiElement &) = delete;
         GuiElement(GuiElement &&) = delete;
         GuiElement &operator=(GuiElement &&) = delete;
+        virtual ~GuiElement() = default;
 
         void render();
 

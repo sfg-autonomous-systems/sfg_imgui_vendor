@@ -20,11 +20,11 @@ namespace sfg_imgui_vendor
             std::function<std::unique_ptr<GuiElement>()> main_element_factory,
             const ImVec2 &window_size = ImVec2(800, 800),
             const ImVec4 &clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f));
-        ~MainWindow();
         MainWindow(const MainWindow &) = delete;
         MainWindow &operator=(const MainWindow &) = delete;
         MainWindow(MainWindow &&) = delete;
         MainWindow &operator=(MainWindow &&) = delete;
+        ~MainWindow();
 
     private:
         void run();
