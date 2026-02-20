@@ -79,11 +79,6 @@ shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIR}"
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
-set_source_files_properties(
-  "third_party/glad/src/glad.c"
-  PROPERTIES COMPILE_FLAGS "-Wno-pedantic"
-)
-
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "${imgui_SOURCE_DIR}/imgui.cpp"
@@ -95,15 +90,12 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
   "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
   "${imguizmo_SOURCE_DIR}/ImGuizmo.cpp"
-  "${imguizmo_SOURCE_DIR}/ImSequencer.cpp"
   "src/gui_element.cpp"
   "src/disabled_guard.cpp"
   "src/main_window.cpp"
   "src/push_id_guard.cpp"
-  "third_party/glad/src/glad.c"
   ADDITIONAL_INCLUDE_DIRS
   PUBLIC
-  "${PROJECT_SOURCE_DIR}/third_party/glad/include"
   "${SHIM_DIR}"
   PRIVATE
   "${NAMESPACE_DIR}"
