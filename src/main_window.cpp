@@ -1,7 +1,7 @@
 #include "sfg_imgui_vendor/main_window.hpp"
 
-#include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_opengl3.h>
+#include <backends/imgui_impl_sdl3.h>
 #include <stdexcept>
 
 namespace sfg_imgui_vendor

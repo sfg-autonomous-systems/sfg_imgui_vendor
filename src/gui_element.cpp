@@ -7,7 +7,9 @@
 
 namespace sfg_imgui_vendor
 {
-    GuiElement::GuiElement() : m_uuid(uuids::to_string(uuids::uuid_system_generator{}())) {}
+    GuiElement::GuiElement() : m_uuid(uuids::to_string(uuids::uuid_system_generator{}()))
+    {
+    }
 
     void GuiElement::render()
     {
