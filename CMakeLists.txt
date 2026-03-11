@@ -12,6 +12,7 @@ cmake_policy(SET CMP0079 NEW)
 # Find dependencies.                                                                                     #
 # ########################################################################################################
 find_package(ament_cmake REQUIRED)
+find_package(magic_enum REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(SDL3 REQUIRED)
@@ -103,11 +104,13 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${NAMESPACE_DIR}/misc/cpp"
   SYSTEM_DEPENDENCIES
   PUBLIC
+  magic_enum::magic_enum
   OpenGL::GL
   SDL3::SDL3
   PRIVATE
   stduuid
   EXPORT_DEPENDENCIES
+  magic_enum
   OpenGL
   SDL3
 )

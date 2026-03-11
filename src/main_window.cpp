@@ -9,14 +9,12 @@ namespace sfg_imgui_vendor
     MainWindow::MainWindow(
         const std::string &window_name,
         std::function<std::unique_ptr<GuiElement>()> main_element_factory,
+        Flags flags,
         const ImVec2 &window_size,
         const ImVec4 &clear_color)
         : m_window_name(window_name),
-          m_window(nullptr),
-          m_gl_context(nullptr),
-          m_io(nullptr),
-          m_done(false),
           m_main_element_factory(std::move(main_element_factory)),
+          m_flags(flags),
           m_window_size(window_size),
           m_clear_color(clear_color)
     {
@@ -75,7 +73,7 @@ namespace sfg_imgui_vendor
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 
-        if (!SDL_Init(SDL_INIT_VIDEO))
+        if (!SDL_Init(SDL_INIT_VIDEO | get_init_flags()))
         {
             throw std::runtime_error("Could not initialize SDL: " + std::string(SDL_GetError()));
         }
@@ -94,8 +92,7 @@ namespace sfg_imgui_vendor
             throw std::runtime_error("Failed to get display content scale: " + std::string(SDL_GetError()));
         }
 
-        SDL_WindowFlags window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-        m_window = SDL_CreateWindow(m_window_name.c_str(), static_cast<std::int32_t>(m_window_size.x * main_scale), static_cast<std::int32_t>(m_window_size.y * main_scale), window_flags);
+        m_window = SDL_CreateWindow(m_window_name.c_str(), static_cast<std::int32_t>(m_window_size.x * main_scale), static_cast<std::int32_t>(m_window_size.y * main_scale), get_window_flags());
 
         if (m_window == nullptr)
         {
@@ -110,7 +107,7 @@ namespace sfg_imgui_vendor
         }
 
         SDL_GL_MakeCurrent(m_window, m_gl_context);
-        SDL_GL_SetSwapInterval(1);
+        SDL_GL_SetSwapInterval(get_swap_interval());
 
         // Setup Dear ImGui context.
         IMGUI_CHECKVERSION();
@@ -160,5 +157,90 @@ namespace sfg_imgui_vendor
         SDL_GL_DestroyContext(m_gl_context);
         SDL_DestroyWindow(m_window);
         SDL_Quit();
+    }
+
+    std::uint32_t MainWindow::get_init_flags() const
+    {
+        using namespace magic_enum::bitwise_operators;
+        std::uint32_t flags = SDL_INIT_VIDEO;
+
+        if ((m_flags & Flags::Audio) == Flags::Audio)
+        {
+            flags |= SDL_INIT_AUDIO;
+        }
+
+        if ((m_flags & Flags::Gamepad) == Flags::Gamepad)
+        {
+            flags |= SDL_INIT_GAMEPAD;
+        }
+        return flags;
+    }
+
+    std::uint64_t MainWindow::get_window_flags() const
+    {
+        using namespace magic_enum::bitwise_operators;
+        std::uint64_t flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+
+        if ((m_flags & Flags::AlwaysOnTop) == Flags::AlwaysOnTop)
+        {
+            flags |= SDL_WINDOW_ALWAYS_ON_TOP;
+        }
+
+        if ((m_flags & Flags::Borderless) == Flags::Borderless)
+        {
+            flags |= SDL_WINDOW_BORDERLESS;
+        }
+
+        if ((m_flags & Flags::Fullscreen) == Flags::Fullscreen)
+        {
+            flags |= SDL_WINDOW_FULLSCREEN;
+        }
+
+        if ((m_flags & Flags::InputFocus) == Flags::InputFocus)
+        {
+            flags |= SDL_WINDOW_INPUT_FOCUS;
+        }
+
+        if ((m_flags & Flags::KeyboardGrabbed) == Flags::KeyboardGrabbed)
+        {
+            flags |= SDL_WINDOW_KEYBOARD_GRABBED;
+        }
+
+        if ((m_flags & Flags::MouseCapture) == Flags::MouseCapture)
+        {
+            flags |= SDL_WINDOW_MOUSE_CAPTURE;
+        }
+
+        if ((m_flags & Flags::MouseFocus) == Flags::MouseFocus)
+        {
+            flags |= SDL_WINDOW_MOUSE_FOCUS;
+        }
+
+        if ((m_flags & Flags::MouseGrabbed) == Flags::MouseGrabbed)
+        {
+            flags |= SDL_WINDOW_MOUSE_GRABBED;
+        }
+
+        if ((m_flags & Flags::MouseRelativeMode) == Flags::MouseRelativeMode)
+        {
+            flags |= SDL_WINDOW_MOUSE_RELATIVE_MODE;
+        }
+
+        if ((m_flags & Flags::NotFocusable) == Flags::NotFocusable)
+        {
+            flags |= SDL_WINDOW_NOT_FOCUSABLE;
+        }
+
+        if ((m_flags & Flags::Resizable) == Flags::Resizable)
+        {
+            flags |= SDL_WINDOW_RESIZABLE;
+        }
+        return flags;
+    }
+
+    std::int32_t MainWindow::get_swap_interval() const
+    {
+        using namespace magic_enum::bitwise_operators;
+        return (m_flags & Flags::VSync) == Flags::VSync ? 1 : 0;
     }
 }
