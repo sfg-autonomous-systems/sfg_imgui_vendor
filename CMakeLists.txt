@@ -33,8 +33,9 @@ FetchContent_Populate(imgui)
 FetchContent_Declare(
   imguizmo
   GIT_REPOSITORY "https://github.com/CedricGuillemet/ImGuizmo.git"
-  GIT_TAG "master"
-  GIT_SHALLOW TRUE
+
+  # We have to pin this specific commit because the very next commit introduces C++20 features which break the build on older compilers...
+  GIT_TAG "a15acd87a3f3241a29ea1363ceafc680dca3a96b"
 )
 FetchContent_Populate(imguizmo)
 
