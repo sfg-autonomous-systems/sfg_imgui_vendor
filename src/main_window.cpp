@@ -125,6 +125,9 @@ namespace sfg_imgui_vendor
         // Setup platform/renderer backends.
         ImGui_ImplSDL3_InitForOpenGL(m_window, m_gl_context);
         ImGui_ImplOpenGL3_Init("#version 130");
+
+	// Do not create persistent imgui.ini files
+	m_io.IniFilename = nullptr;
     }
 
     bool MainWindow::poll_events()
