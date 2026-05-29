@@ -3,7 +3,7 @@
 #include <atomic>
 #include <functional>
 #include <imgui/imgui.h>
-#include <magic_enum_flags.hpp>
+#include <magic_enum/magic_enum_flags.hpp>
 #include <mutex>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>

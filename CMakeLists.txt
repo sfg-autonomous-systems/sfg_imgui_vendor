@@ -103,8 +103,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${NAMESPACE_DIR}"
   "${NAMESPACE_DIR}/backends"
   "${NAMESPACE_DIR}/misc/cpp"
-  SYSTEM_DEPENDENCIES
-  PUBLIC
+  DEPENDENCIES
   magic_enum::magic_enum
   OpenGL::GL
   SDL3::SDL3
