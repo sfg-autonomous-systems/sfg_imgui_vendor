@@ -14,11 +14,8 @@
   <depend>uuid</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-<<<<<<< Updated upstream
-=======
   <buildtool_depend>git</buildtool_depend>
   <buildtool_depend>pkg-config</buildtool_depend>
->>>>>>> Stashed changes
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
