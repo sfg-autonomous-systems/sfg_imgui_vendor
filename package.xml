@@ -9,7 +9,6 @@
 
   <depend>magic_enum</depend>
   <depend>opengl</depend>
-  <depend>sdl2</depend>
   <depend>sfg_utils</depend>
   <depend>uuid</depend>
 
