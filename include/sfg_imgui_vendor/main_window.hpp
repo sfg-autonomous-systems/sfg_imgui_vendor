@@ -3,6 +3,9 @@
 #include <atomic>
 #include <functional>
 #include <imgui/imgui.h>
+#if __has_include(<magic_enum/magic_enum_bitwise.hpp>)
+#include <magic_enum/magic_enum_bitwise.hpp>
+#endif
 #include <magic_enum/magic_enum_flags.hpp>
 #include <mutex>
 #include <SDL3/SDL.h>
