@@ -45,9 +45,10 @@ FetchContent_Declare(
   GIT_TAG v1.2.3
   GIT_SHALLOW TRUE
 )
-FetchContent_MakeAvailable(stduuid)
-target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
-target_link_libraries(stduuid INTERFACE ${UUID_LIBRARIES})
+
+# Only populate stduuid instead of adding it as a subproject, because its install rules would install the bundled gsl/
+# headers into this package. stduuid is header-only and only used privately.
+FetchContent_Populate(stduuid)
 
 set(SHIM_DIR "${CMAKE_CURRENT_BINARY_DIR}/shim")
 set(NAMESPACE_DIR "${SHIM_DIR}/imgui")
@@ -103,17 +104,23 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${NAMESPACE_DIR}"
   "${NAMESPACE_DIR}/backends"
   "${NAMESPACE_DIR}/misc/cpp"
+  SYSTEM
+  "${stduuid_SOURCE_DIR}"
+  "${stduuid_SOURCE_DIR}/include"
   DEPENDENCIES
   magic_enum::magic_enum
   OpenGL::GL
   SDL3::SDL3
   PRIVATE
-  stduuid
+  ${UUID_LIBRARIES}
   EXPORT_DEPENDENCIES
   magic_enum
   OpenGL
   SDL3
 )
+
+# Enable the libuuid based uuids::uuid_system_generator of stduuid.
+target_compile_definitions("${PROJECT_NAME}" PRIVATE UUID_SYSTEM_GENERATOR)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
