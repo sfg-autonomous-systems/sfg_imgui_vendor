@@ -20,37 +20,11 @@ find_package(sfg_utils REQUIRED)
 
 pkg_check_modules(UUID REQUIRED uuid)
 
-include(FetchContent)
-
-FetchContent_Declare(
-  imgui
-  GIT_REPOSITORY "https://github.com/ocornut/imgui.git"
-  GIT_TAG "v1.92.3"
-  GIT_SHALLOW TRUE
-)
-FetchContent_Populate(imgui)
-
-FetchContent_Declare(
-  imguizmo
-  GIT_REPOSITORY "https://github.com/CedricGuillemet/ImGuizmo.git"
-
-  # We have to pin this specific commit because the very next commit introduces C++20 features which break the build on older compilers...
-  GIT_TAG "a15acd87a3f3241a29ea1363ceafc680dca3a96b"
-)
-FetchContent_Populate(imguizmo)
-
-FetchContent_Declare(
-  stduuid
-  GIT_REPOSITORY "https://github.com/mariusbancila/stduuid.git"
-  GIT_TAG v1.2.3
-  GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(stduuid)
-target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
-target_link_libraries(stduuid INTERFACE ${UUID_LIBRARIES})
-
-set(SHIM_DIR "${CMAKE_CURRENT_BINARY_DIR}/shim")
-set(NAMESPACE_DIR "${SHIM_DIR}/imgui")
+set(IMGUI_DIR "${PROJECT_SOURCE_DIR}/third_party/imgui")
+# The ImGuizmo submodule is pinned to a specific commit because the very next commit introduces C++20 features which break
+# the build on older compilers.
+set(IMGUIZMO_DIR "${PROJECT_SOURCE_DIR}/third_party/imguizmo")
+set(STDUUID_DIR "${PROJECT_SOURCE_DIR}/third_party/stduuid")
 
 function(shim_headers SOURCE_BASE_DIR DESTINATION_BASE_DIR)
   set(headers ${ARGN})
@@ -62,7 +36,10 @@ function(shim_headers SOURCE_BASE_DIR DESTINATION_BASE_DIR)
   endforeach()
 endfunction()
 
-shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIR}"
+set(SHIM_DIR "${CMAKE_CURRENT_BINARY_DIR}/shim")
+set(NAMESPACE_DIR "${SHIM_DIR}/imgui")
+
+shim_headers("${IMGUI_DIR}" "${NAMESPACE_DIR}"
   "imgui.h"
   "imconfig.h"
   "imgui_internal.h"
@@ -74,7 +51,7 @@ shim_headers("${imgui_SOURCE_DIR}" "${NAMESPACE_DIR}"
   "misc/cpp/imgui_stdlib.h"
 )
 
-shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIR}"
+shim_headers("${IMGUIZMO_DIR}" "${NAMESPACE_DIR}"
   "ImGuizmo.h"
 )
 
@@ -83,15 +60,15 @@ shim_headers("${imguizmo_SOURCE_DIR}" "${NAMESPACE_DIR}"
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
-  "${imgui_SOURCE_DIR}/imgui.cpp"
-  "${imgui_SOURCE_DIR}/imgui_demo.cpp"
-  "${imgui_SOURCE_DIR}/imgui_draw.cpp"
-  "${imgui_SOURCE_DIR}/imgui_tables.cpp"
-  "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
-  "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp"
-  "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
-  "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
-  "${imguizmo_SOURCE_DIR}/ImGuizmo.cpp"
+  "${IMGUI_DIR}/imgui.cpp"
+  "${IMGUI_DIR}/imgui_demo.cpp"
+  "${IMGUI_DIR}/imgui_draw.cpp"
+  "${IMGUI_DIR}/imgui_tables.cpp"
+  "${IMGUI_DIR}/imgui_widgets.cpp"
+  "${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp"
+  "${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp"
+  "${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp"
+  "${IMGUIZMO_DIR}/ImGuizmo.cpp"
   "src/gui_element.cpp"
   "src/disabled_guard.cpp"
   "src/main_window.cpp"
@@ -103,17 +80,23 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "${NAMESPACE_DIR}"
   "${NAMESPACE_DIR}/backends"
   "${NAMESPACE_DIR}/misc/cpp"
+  SYSTEM
+  "${STDUUID_DIR}"
+  "${STDUUID_DIR}/include"
   DEPENDENCIES
   magic_enum::magic_enum
   OpenGL::GL
   SDL3::SDL3
   PRIVATE
-  stduuid
+  ${UUID_LIBRARIES}
   EXPORT_DEPENDENCIES
   magic_enum
   OpenGL
   SDL3
 )
+
+# Enable the libuuid based uuids::uuid_system_generator of stduuid.
+target_compile_definitions("${PROJECT_NAME}" PRIVATE UUID_SYSTEM_GENERATOR)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
