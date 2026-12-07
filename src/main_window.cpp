@@ -39,7 +39,11 @@ namespace sfg_imgui_vendor
 
         while (!m_done)
         {
-            m_done = poll_events();
+            if (poll_events())
+            {
+                m_done = true;
+                continue;
+            }
 
             if (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MINIMIZED)
             {
@@ -58,6 +62,7 @@ namespace sfg_imgui_vendor
             ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
             SDL_GL_SwapWindow(m_window);
         }
+        main_element.reset();
         cleanup();
     }
 
