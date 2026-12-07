@@ -13,7 +13,6 @@
   <depend>uuid</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <buildtool_depend>git</buildtool_depend>
   <buildtool_depend>pkg-config</buildtool_depend>
 
   <test_depend>ament_lint_auto</test_depend>
