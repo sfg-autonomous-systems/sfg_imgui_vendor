@@ -1,6 +1,6 @@
 # SFG ImGui Vendor
 
-A ROS 2 vendor package that provides [Dear ImGui](https://github.com/ocornut/imgui), [ImGuizmo](https://github.com/CedricGuillemet/ImGuizmo), and [stduuid](https://github.com/mariusbancila/stduuid).
+A ROS 2 vendor package that provides [Dear ImGui](https://github.com/ocornut/imgui) and [ImGuizmo](https://github.com/CedricGuillemet/ImGuizmo).
 
 In addition to vendoring these third-party libraries, this package provides a set of C++ utilities and wrappers designed to eliminate the boilerplate of setting up an ImGui context with SDL3 and OpenGL3, and to make managing UI element lifecycles safer and easier.
 

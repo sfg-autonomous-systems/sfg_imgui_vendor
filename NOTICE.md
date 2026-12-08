@@ -64,7 +64,7 @@ This software incorporates third-party software components. The following sectio
     IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-## [`stduuid`](https://github.com/mariusbancila/stduuid)
+## [stduuid](https://github.com/mariusbancila/stduuid)
 
 * **Author:** Marius Bancila; Microsoft Corporation
 * **License:** MIT
@@ -74,7 +74,7 @@ This software incorporates third-party software components. The following sectio
 
 ### License Notice
 
-The `stduuid` source code:
+The stduuid source code:
 
     The MIT License (MIT)
 
