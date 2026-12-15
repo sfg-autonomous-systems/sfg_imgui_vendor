@@ -68,20 +68,20 @@ namespace sfg_imgui_vendor
 
     void MainWindow::initialize()
     {
+        if (!SDL_Init(SDL_INIT_VIDEO | get_init_flags()))
+        {
+            throw std::runtime_error("Could not initialize SDL: " + std::string(SDL_GetError()));
+        }
+
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, 0);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 
         // Create window with graphics context.
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
         SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-
-        if (!SDL_Init(SDL_INIT_VIDEO | get_init_flags()))
-        {
-            throw std::runtime_error("Could not initialize SDL: " + std::string(SDL_GetError()));
-        }
 
         auto display_index = SDL_GetPrimaryDisplay();
 
@@ -129,7 +129,7 @@ namespace sfg_imgui_vendor
 
         // Setup platform/renderer backends.
         ImGui_ImplSDL3_InitForOpenGL(m_window, m_gl_context);
-        ImGui_ImplOpenGL3_Init("#version 130");
+        ImGui_ImplOpenGL3_Init("#version 330 core");
 
         // Do not create persistent imgui.ini files.
         m_io->IniFilename = nullptr;
