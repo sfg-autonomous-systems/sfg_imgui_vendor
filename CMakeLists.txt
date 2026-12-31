@@ -86,10 +86,6 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SDL3::SDL3
   PRIVATE
   ${UUID_LIBRARIES}
-  EXPORT_DEPENDENCIES
-  magic_enum
-  OpenGL
-  SDL3
 )
 
 # Enable the libuuid based uuids::uuid_system_generator of stduuid.
